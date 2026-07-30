@@ -1,0 +1,7 @@
+mcp==2.0.0
+uvicorn==0.52.0
+httpx==0.28.1
+pydantic==2.13.4
+PyYAML==6.0.3
+filelock==3.32.0
+websockets==17.0

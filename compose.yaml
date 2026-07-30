@@ -1,0 +1,41 @@
+services:
+  ha-admin-mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ha-admin-mcp:0.1.0
+    container_name: ha-admin-mcp
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "${MCP_PUBLISH_HOST:-127.0.0.1}:${MCP_PUBLISH_PORT:-8765}:8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ${HA_AI_DIRECTORY:-./ha-ai}:/ha-ai:rw
+      - ./data/backups:/data/backups:rw
+      - ./data/logs:/data/logs:rw
+    user: "10001:10001"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=32m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

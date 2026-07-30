@@ -1,0 +1,1 @@
+"""HA Admin MCP service."""
